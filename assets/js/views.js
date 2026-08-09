@@ -385,11 +385,15 @@ function fillSelect(sel, placeholder, options, current) {
 /* ─── BULK BAR ──────────────────────────────────────────────────────────── */
 function selectedIds() { return Object.keys(State.ui.selected); }
 
+// Bulk actions only mean something where leads are listed. Elsewhere the bar is
+// a floating panel with nothing to act on.
+var BULK_PAGES = { leads: true, pipeline: true, archive: true };
+
 function renderBulkBar() {
   var bar = $('#bulkbar');
   if (!bar) return;
   var ids = selectedIds();
-  bar.classList.toggle('show', ids.length > 0);
+  bar.classList.toggle('show', ids.length > 0 && !!BULK_PAGES[State.ui.page]);
   var count = $('#bulkCount');
   if (count) count.textContent = ids.length + ' selected';
 
@@ -1214,9 +1218,13 @@ function renderActivePage() {
 
 function switchPage(page) {
   if (!PAGE_RENDERERS[page]) return;
+  // Leaving the lead views drops the selection, so a stale one cannot follow you
+  // around and act on rows you can no longer see.
+  if (!BULK_PAGES[page]) State.ui.selected = {};
   State.ui.page = page;
   $$('.page').forEach(function (p) { p.classList.toggle('active', p.id === 'page-' + page); });
   $$('.nav-item').forEach(function (b) { b.classList.toggle('active', b.dataset.page === page); });
   renderActivePage();
+  renderBulkBar();
   try { history.replaceState(null, '', '#' + page); } catch (e) {}
 }

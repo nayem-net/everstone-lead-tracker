@@ -421,9 +421,15 @@ input, textarea, select { -webkit-user-drag: none; }
 .lead-row:hover .lead-actions, .lead-row:focus-within .lead-actions { opacity: 1; }
 
 /* ═══════════════ BULK BAR ═══════════════ */
+/* Sits clear of a taskbar, a phone's home indicator, or a browser window that
+   extends past the visible screen — a control you cannot reach is worse than
+   no control, because the only way to dismiss it is the button inside it. */
 .bulkbar {
-  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(120%);
-  z-index: 90; display: flex; align-items: center; gap: 10px;
+  position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(160%);
+  z-index: 95; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100vw - 24px);
   background: var(--ink); color: var(--surface);
   border-radius: 99px; padding: 8px 10px 8px 18px;
   box-shadow: var(--shadow-3); transition: transform .2s cubic-bezier(.2,.8,.3,1);
